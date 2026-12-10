@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BETPLAY — Prototipo UX/UI Interactivo</title>
+  <style>
+    /* ==========================================================================
+       1. TOKENS DE DISEÑO Y PALETA 60-30-10 ESTRICTA
+       - 60% Blanco (#FFFFFF / #F8FAFC)
+       - 30% Azul Institucional (#0F3D8A / #1E40AF)
+       - 10% Verde Acento (#16A34A / #15803D)
+       ========================================================================== */
+    :root {
+      /* 60% Dominante */
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+
+      /* 30% Secundario Institucional */
+      --blue-primary: #0F3D8A;
+      --blue-secondary: #1E40AF;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-neutral: #E2E8F0;
+
+      /* 10% Acento Clave */
+      --green-accent: #16A34A;
+      --green-hover: #15803D;
+      --green-soft: #DCFCE7;
+
+      /* Estados y Utilidades */
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warning: #D97706;
+      --shadow-sm: 0 2px 6px rgba(15, 61, 138, 0.06);
+      --shadow-md: 0 8px 20px rgba(15, 61, 138, 0.10);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Escala de fuente dinámica (controlada por A+ / A- / LETRA GRANDE) */
+      --font-scale: 1;
+    }
+
+    /* ==========================================================================
+       MODO ALTO CONTRASTE (Accesibilidad Real)
+       ========================================================================== */
+    body.high-contrast {
+      --bg-page: #000000;
+      --bg-surface: #0A0A0A;
+      --bg-subtle: #171717;
+      --blue-primary: #000000;
+      --blue-secondary: #FFE600;
+      --blue-soft: #1A1A00;
+      --blue-border: #FFE600;
+      --text-main: #FFFFFF;
+      --text-muted: #E5E5E5;
+      --border-neutral: #FFFFFF;
+      --green-accent: #00E676;
+      --green-hover: #00C853;
+      --green-soft: #003314;
+      --danger: #FF5252;
+      --danger-soft: #330000;
+      --shadow-sm: none;
+      --shadow-md: none;
+    }
+
+    /* ==========================================================================
+       2. RESET Y BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid var(--green-accent);
+      outline-offset: 2px;
+    }
+
+    body.high-contrast button:focus-visible,
+    body.high-contrast input:focus-visible {
+      outline: 3px solid #FFE600;
+    }
+
+    /* ==========================================================================
+       3. HEADER ÚNICO FIJO (30% Azul Institucional)
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--blue-primary);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--blue-secondary);
+      box-shadow: var(--shadow-md);
+    }
+
+    body.high-contrast .app-header {
+      border-bottom: 2px solid #FFE600;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Izquierda: Logotipo */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--green-accent);
+      display: inline-block;
+    }
+
+    /* Centro: Navegación 3 pantallas */
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.3rem;
+      border-radius: var(--radius-pill);
+    }
+
+    body.high-contrast .main-nav {
+      border: 1px solid #FFFFFF;
+      background: #000000;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #E2E8F0;
+      border: none;
+      padding: 0.5rem 1.15rem;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active {
+      background-color: var(--green-accent);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
+    }
+
+    body.high-contrast .nav-btn.active {
+      background-color: #FFE600;
+      color: #000000;
+    }
+
+    /* Derecha: Herramientas de Accesibilidad y Notificaciones */
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      position: relative;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      min-width: 2.35rem;
+      height: 2.35rem;
+      padding: 0 0.55rem;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .tool-btn.active-tool {
+      background-color: var(--green-accent);
+      border-color: var(--green-accent);
+      color: #FFFFFF;
+    }
+
+    body.high-contrast .tool-btn {
+      border: 2px solid #FFFFFF;
+      background: #000000;
+    }
+
+    body.high-contrast .tool-btn.active-tool {
+      background: #FFE600;
+      color: #000000;
+      border-color: #FFE600;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background-color: var(--green-accent);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--blue-primary);
+    }
+
+    body.high-contrast .notif-badge {
+      background-color: #FFE600;
+      color: #000000;
+      border-color: #000000;
+    }
+
+    /* Panel desplegable de Notificaciones */
+    .notif-panel {
+      position: absolute;
+      top: calc(100% + 0.75rem);
+      right: 0;
+      width: 320px;
+      max-width: 90vw;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 200;
+    }
+
+    .notif-panel.open {
+      display: flex;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .notif-header {
+      background: var(--blue-soft);
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-neutral);
+      font-weight: 700;
+      color: var(--blue-primary);
+    }
+
+    body.high-contrast .notif-header {
+      color: #FFE600;
+    }
+
+    .notif-list {
+      list-style: none;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-neutral);
+      font-size: 0.88rem;
+    }
+
+    .notif-item:last-child {
+      border-bottom: none;
+    }
+
+    .notif-time {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* ==========================================================================
+       4. CONTENEDOR PRINCIPAL Y TRANSICIÓN ENTRE PANTALLAS
+       ========================================================================== */
+    .app-main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeSlideIn 0.3s ease forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       5. COMPONENTES REUTILIZABLES (Botones, Tarjetas, Layout 2 Columnas)
+       ========================================================================== */
+    .two-col-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all var(--transition);
+      text-align: center;
+    }
+
+    /* 10% Verde Acento */
+    .btn-primary {
+      background-color: var(--green-accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--green-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+
+    body.high-contrast .btn-primary {
+      color: #000000;
+      border-color: #00E676;
+    }
+
+    /* 30% Azul Institucional */
+    .btn-secondary {
+      background-color: var(--blue-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--blue-secondary);
+      transform: translateY(-1px);
+    }
+
+    body.high-contrast .btn-secondary {
+      background-color: #000000;
+      color: #FFE600;
+      border-color: #FFE600;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--blue-primary);
+      border-color: var(--blue-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--blue-soft);
+    }
+
+    body.high-contrast .btn-outline {
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+      margin-bottom: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    body.high-contrast .section-title {
+      color: #FFE600;
+    }
+
+    /* Tarjeta IA (Identidad Azul Institucional) */
+    .ai-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--blue-secondary);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+      border: 1px solid var(--blue-border);
+    }
+
+    body.high-contrast .ai-badge {
+      color: #FFE600;
+    }
+
+    .ai-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1.15rem;
+    }
+
+    .ai-card-actions.row {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    /* Botón X superior izquierdo */
+    .card-close-x {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-neutral);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .card-close-x:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: var(--danger);
+    }
+
+    body.high-contrast .card-close-x {
+      border: 2px solid #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       6. PANTALLA 1 — APUESTA
+       ========================================================================== */
+    .search-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-neutral);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      color: var(--blue-primary);
+      pointer-events: none;
+    }
+
+    body.high-contrast .search-icon {
+      color: #FFE600;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.7rem 1rem 0.7rem 2.65rem;
+      border: 2px solid var(--border-neutral);
+      border-radius: var(--radius-pill);
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: border-color var(--transition);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--blue-secondary);
+    }
+
+    .filter-checks {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--transition);
+    }
+
+    .check-pill input {
+      accent-color: var(--green-accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    body.high-contrast .check-pill {
+      color: #FFFFFF;
+      border-color: #FFE600;
+    }
+
+    /* Cuadrícula de 6 tarjetas */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .event-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-neutral);
+      border-top: 4px solid var(--blue-primary);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .event-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    body.high-contrast .event-card {
+      border: 2px solid #FFFFFF;
+      border-top: 4px solid #FFE600;
+    }
+
+    .event-match {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+    }
+
+    body.high-contrast .event-match {
+      color: #FFFFFF;
+    }
+
+    .event-date {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .prize-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--green-soft);
+      color: var(--green-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.04em;
+    }
+
+    body.high-contrast .prize-tag {
+      color: #00E676;
+      border: 1px solid #00E676;
+    }
+
+    .ai-highlight-box {
+      background: var(--bg-page);
+      border: 1px dashed var(--blue-secondary);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+    .ai-highlight-match {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+    }
+
+    body.high-contrast .ai-highlight-match {
+      color: #FFE600;
+    }
+
+    /* ==========================================================================
+       7. PANTALLA 2 — ANÁLISIS
+       ========================================================================== */
+    .quota-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-neutral);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quota-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .quota-label {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+    }
+
+    body.high-contrast .quota-label {
+      color: #FFE600;
+    }
+
+    .quota-value {
+      font-weight: 800;
+      color: var(--green-accent);
+      font-size: 1.15rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border-neutral);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--blue-secondary), var(--green-accent));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    body.high-contrast .progress-fill {
+      background: #00E676;
+    }
+
+    .progress-marks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .bet-item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-neutral);
+      border-left: 5px solid var(--blue-primary);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem 1.15rem 3.2rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: all var(--transition);
+    }
+
+    .bet-item-card.highlighted {
+      border-color: var(--warning);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+    }
+
+    body.high-contrast .bet-item-card {
+      border: 2px solid #FFFFFF;
+      border-left: 5px solid #FFE600;
+    }
+
+    .bet-item-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .bet-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+      background: var(--blue-soft);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+    }
+
+    body.high-contrast .bet-price {
+      color: #FFE600;
+      border: 1px solid #FFE600;
+    }
+
+    .ver-mas-btn {
+      background: none;
+      border: none;
+      color: var(--blue-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      padding: 0.35rem 0 0;
+      text-decoration: underline;
+    }
+
+    .bet-details {
+      display: none;
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
+      border-top: 1px dashed var(--border-neutral);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .bet-details.open {
+      display: block;
+    }
+
+    .ai-error-card {
+      padding-top: 2.6rem;
+    }
+
+    /* ==========================================================================
+       8. PANTALLA 3 — CONDICIONES
+       ========================================================================== */
+    .conditions-wrapper {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .voice-hero {
+      background: var(--bg-surface);
+      border: 2px solid var(--blue-border);
+      border-radius: var(--radius-lg);
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mic-btn {
+      width: 100%;
+      max-width: 420px;
+      padding: 1.15rem 1.5rem;
+      border-radius: var(--radius-pill);
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      border: 3px solid var(--blue-secondary);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mic-btn:hover {
+      background: var(--blue-secondary);
+      transform: scale(1.02);
+    }
+
+    .mic-btn.recording {
+      background: var(--green-accent);
+      border-color: var(--green-hover);
+      animation: pulseMic 1.2s infinite;
+    }
+
+    body.high-contrast .mic-btn {
+      background: #000000;
+      color: #FFE600;
+      border-color: #FFE600;
+    }
+
+    body.high-contrast .mic-btn.recording {
+      background: #00E676;
+      color: #000000;
+      border-color: #00E676;
+    }
+
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+      70% { box-shadow: 0 0 0 16px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .said-text {
+      margin-top: 1rem;
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    .said-text strong {
+      color: var(--blue-primary);
+    }
+
+    body.high-contrast .said-text strong {
+      color: #FFE600;
+    }
+
+    /* 3 botones con check uno al lado del otro */
+    .access-checks-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    .access-check-btn {
+      background: var(--bg-surface);
+      border: 2px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--blue-primary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .access-check-btn.checked {
+      background: var(--green-soft);
+      border-color: var(--green-accent);
+      color: var(--green-hover);
+    }
+
+    body.high-contrast .access-check-btn {
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+    }
+
+    body.high-contrast .access-check-btn.checked {
+      background: #FFE600;
+      color: #000000;
+      border-color: #FFE600;
+    }
+
+    .visual-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 2px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .condition-event-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-neutral);
+      border-left: 5px solid var(--green-accent);
+      border-radius: var(--radius-md);
+      padding: 1.3rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ai-clarification-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      background: var(--green-soft);
+      border: 1px solid var(--green-accent);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .ai-clarification-box.open {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    /* ==========================================================================
+       9. MODALES Y TOAST (Sin alert/confirm nativos)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--blue-primary);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 440px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    body.high-contrast .modal-title {
+      color: #FFE600;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 2px solid var(--border-neutral);
+      border-radius: 8px;
+      margin: 0.5rem 0 1rem;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      border-left: 5px solid var(--green-accent);
+      box-shadow: var(--shadow-md);
+      font-weight: 600;
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 400;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.high-contrast .toast {
+      background: #000000;
+      border: 2px solid #FFE600;
+      color: #FFE600;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDAD
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .two-col-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner {
+        justify-content: center;
+      }
+      .access-checks-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER ÚNICO FIJO PARA LAS 3 PANTALLAS
+       ======================================================================== -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <!-- Izquierda: Logotipo -->
+      <a href="#apuesta" class="brand" id="brandLogo" aria-label="Inicio BETPLAY">
+        <span>BETPLAY</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+      </a>
+
+      <!-- Centro: 3 botones de navegación -->
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-btn active" data-screen="apuesta" aria-current="page">APUESTA</button>
+        <button class="nav-btn" data-screen="analisis">ANÁLISIS</button>
+        <button class="nav-btn" data-screen="condiciones">CONDICIONES</button>
+      </nav>
+
+      <!-- Derecha: Accesibilidad (A+, A-, Contraste) + Notificaciones -->
+      <div class="header-tools">
+        <button class="tool-btn" id="btnFontUp" title="Aumentar tamaño de letra" aria-label="Aumentar tamaño de letra">A+</button>
+        <button class="tool-btn" id="btnFontDown" title="Disminuir tamaño de letra" aria-label="Disminuir tamaño de letra">A-</button>
+        <button class="tool-btn" id="btnContrast" title="Alternar alto contraste" aria-label="Alternar alto contraste" aria-pressed="false">
+          <!-- Símbolo de círculo de contraste -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+          </svg>
+        </button>
+        <button class="tool-btn" id="btnNotif" title="Notificaciones y mensajes" aria-label="Abrir notificaciones" aria-expanded="false">
+          <!-- Ícono clásico de mensajería -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="notif-badge" id="notifBadge">2</span>
+        </button>
+
+        <!-- Panel desplegable de notificaciones -->
+        <div class="notif-panel" id="notifPanel" role="region" aria-label="Centro de notificaciones">
+          <div class="notif-header">
+            <span>Mensajes y Alertas</span>
+            <button class="ver-mas-btn" id="btnMarkRead" style="padding:0; font-size:0.78rem;">Marcar leídos</button>
+          </div>
+          <ul class="notif-list" id="notifList">
+            <li class="notif-item">
+              <strong>IA BETPLAY:</strong> Nueva recomendación disponible para AL VS U (Copa Nacional).
+              <span class="notif-time">Hace 5 min</span>
+            </li>
+            <li class="notif-item">
+              <strong>Alerta de Cuota:</strong> Verifica tu apuesta AL VS U en la pestaña Análisis.
+              <span class="notif-time">Hace 12 min</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL (3 PANTALLAS)
+       ======================================================================== -->
+  <main class="app-main">
+
+    <!-- ======================================================================
+         PANTALLA 1 — APUESTA (Por defecto)
+         ====================================================================== -->
+    <section id="screen-apuesta" class="screen active" aria-label="Pantalla de Apuestas">
+      <!-- Barra de búsqueda + 3 filtros con check -->
+      <div class="search-toolbar">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Buscar evento..." aria-label="Buscar evento">
+        </div>
+
+        <div class="filter-checks" role="group" aria-label="Filtros de eventos">
+          <label class="check-pill">
+            <input type="checkbox" id="filterFecha" checked> Fecha
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="filterCosto"> Costo
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="filterTiempo"> Tiempo
+          </label>
+        </div>
+      </div>
+
+      <!-- Layout 2 columnas: 6 tarjetas a la izquierda + Tarjeta IA a la derecha -->
+      <div class="two-col-layout">
+        <div>
+          <h2 class="section-title">EVENTOS DESTACADOS</h2>
+          <div class="events-grid" id="eventsGrid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+        </div>
+
+        <!-- Tarjeta grande RECOMENDACIÓN IA -->
+        <aside class="ai-card" aria-label="Recomendación de Inteligencia Artificial">
+          <div class="ai-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path>
+            </svg>
+            RECOMENDACIÓN IA
+          </div>
+          <p id="aiPrefReason" style="color: var(--text-muted); font-size: 0.95rem;">
+            Porque viste eventos de <strong>AL</strong>
+          </p>
+          <div class="ai-highlight-box">
+            <div class="ai-highlight-match" id="aiRecMatch">AL VS U</div>
+            <div style="font-weight: 700; font-size: 0.85rem; color: var(--green-accent); margin-top: 0.2rem;">
+              COPA NACIONAL
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Fecha: 28/03/26 • Cuota especial
+            </div>
+          </div>
+          <div class="ai-card-actions">
+            <button class="btn btn-primary" id="btnAiBet">APOSTAR</button>
+            <button class="btn btn-secondary" id="btnEditPrefs">EDITAR PREFERENCIAS</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 2 — ANÁLISIS
+         ====================================================================== -->
+    <section id="screen-analisis" class="screen" aria-label="Pantalla de Análisis">
+      <!-- Barra de progreso Cuota -->
+      <div class="quota-card">
+        <div class="quota-top">
+          <span class="quota-label">Cuota</span>
+          <span class="quota-value" id="quotaTotalText">S/ 1000 soles</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="2000" aria-valuenow="1000" id="quotaProgressBar">
+          <div class="progress-fill" id="quotaProgressFill" style="width: 50%;"></div>
+        </div>
+        <div class="progress-marks" aria-hidden="true">
+          <span>S/ 0</span>
+          <span>S/ 500</span>
+          <span>S/ 1000</span>
+          <span>S/ 1500</span>
+          <span>S/ 2000</span>
+        </div>
+      </div>
+
+      <!-- Layout 2 columnas: Lista de apuestas a la izquierda + Tarjeta IA error a la derecha -->
+      <div class="two-col-layout">
+        <div>
+          <h2 class="section-title">APUESTAS:</h2>
+          <div class="bets-list" id="betsList">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+        </div>
+
+        <!-- Tarjeta IA: POSIBLE ERROR con X en esquina superior izquierda -->
+        <aside class="ai-card ai-error-card" id="aiErrorCard" aria-label="Alerta de posible error por IA">
+          <button class="card-close-x" id="btnCloseAiError" title="Ocultar aviso" aria-label="Ocultar aviso de posible error">✕</button>
+          <div class="ai-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path>
+            </svg>
+            POSIBLE ERROR
+          </div>
+          <p style="font-size: 0.95rem; color: var(--text-main);">
+            "La apuesta <strong>AL vs U</strong> parece cancelada, es probable que aún figure el precio en cuota"
+          </p>
+          <div class="ai-card-actions">
+            <button class="btn btn-secondary" id="btnReviewBet">REVISAR</button>
+            <button class="btn btn-outline" id="btnContinueAnyway">CONTINUAR DE TODAS FORMAS</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 3 — CONDICIONES
+         ====================================================================== -->
+    <section id="screen-condiciones" class="screen" aria-label="Pantalla de Condiciones">
+      <div class="conditions-wrapper">
+        <!-- Botón grande con micrófono -->
+        <div class="voice-hero">
+          <button class="mic-btn" id="btnMic" aria-pressed="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span id="micBtnLabel">PREGUNTA AQUÍ</span>
+          </button>
+          <p class="said-text" id="saidText">
+            Dijiste: <strong>"Premio de AL vs U"</strong>
+          </p>
+        </div>
+
+        <!-- 3 botones con check uno al lado del otro -->
+        <div class="access-checks-row" role="group" aria-label="Opciones de accesibilidad de condiciones">
+          <button class="access-check-btn" id="chkNarrar" aria-pressed="false">
+            <span class="visual-checkbox" aria-hidden="true"></span>
+            NARRAR CONDICIONES
+          </button>
+          <button class="access-check-btn" id="chkLetraGrande" aria-pressed="false">
+            <span class="visual-checkbox" aria-hidden="true"></span>
+            LETRA GRANDE
+          </button>
+          <button class="access-check-btn" id="chkAltoContraste" aria-pressed="false">
+            <span class="visual-checkbox" aria-hidden="true"></span>
+            ALTO CONTRASTE
+          </button>
+        </div>
+
+        <!-- Tarjeta común de evento -->
+        <article class="condition-event-card">
+          <div class="event-match" style="margin-bottom: 0.35rem;">AL VS U</div>
+          <p style="font-size: 1rem; font-weight: 600; color: var(--text-main);">
+            Premio de 500 con apuestas mayores a 50
+          </p>
+        </article>
+
+        <!-- Tarjeta IA de confirmación -->
+        <aside class="ai-card" aria-label="Confirmación de pregunta por IA">
+          <div class="ai-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path>
+            </svg>
+            ASISTENTE IA
+          </div>
+          <p style="font-size: 1rem;">
+            ¿Acaso preguntaste: <strong>"Cuál es el premio de AL VS U si apuesto 50 soles"</strong>?
+          </p>
+          <div class="ai-card-actions row">
+            <button class="btn btn-primary" id="btnAiYes">SÍ</button>
+            <button class="btn btn-secondary" id="btnAiReRecord">VOLVER A GRABAR</button>
+          </div>
+          <div class="ai-clarification-box" id="aiClarificationBox">
+            <strong>Respuesta aclaratoria:</strong> Con una apuesta exacta de <strong>50 soles</strong> no se activa el bono de 500 soles; la condición requiere apuestas <strong>mayores a 50 soles</strong> (desde S/ 51 en adelante).
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL RÁPIDO PARA APOSTAR
+       ======================================================================== -->
+  <div class="modal-backdrop" id="betModal" role="dialog" aria-modal="true" aria-labelledby="betModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="betModalTitle">Confirmar Apuesta</h3>
+      <p id="betModalDesc" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+      <label for="betAmountInput" style="display:block; font-weight:700; margin-top:0.85rem;">Monto a apostar (Soles):</label>
+      <input type="number" id="betAmountInput" class="modal-input" min="10" max="1000" step="10" value="100">
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="btnCancelBet">Cancelar</button>
+        <button class="btn btn-primary" id="btnConfirmBet">Confirmar Apuesta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL EDITAR PREFERENCIAS IA
+       ======================================================================== -->
+  <div class="modal-backdrop" id="prefsModal" role="dialog" aria-modal="true" aria-labelledby="prefsModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="prefsModalTitle">Editar Preferencias IA</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.8rem;">
+        Selecciona tu equipo favorito para personalizar las recomendaciones:
+      </p>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;" id="teamPrefsGroup">
+        <button class="btn btn-secondary pref-team-btn" data-team="AL">AL</button>
+        <button class="btn btn-outline pref-team-btn" data-team="U">U</button>
+        <button class="btn btn-outline pref-team-btn" data-team="CL">CL</button>
+        <button class="btn btn-outline pref-team-btn" data-team="RH">RH</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btnSavePrefs">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE CONFIRMACIÓN -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT VANILLA (Estado, Navegación, Accesibilidad e Interacciones)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. ESTADO DE LA APLICACIÓN
+         ---------------------------------------------------------------------- */
+      const state = {
+        currentScreen: 'apuesta',
+        fontScale: 1,
+        highContrast: false,
+        narrating: false,
+        favoriteTeam: 'AL',
+        selectedEventForModal: null,
+        events: [
+          { id: 1, match: 'AL VS U',  date: '28/03/26', sortDate: 1, cost: 100, time: '18:00', tag: 'MAYOR PREMIO' },
+          { id: 2, match: 'U VS CL',  date: '29/03/26', sortDate: 2, cost: 150, time: '16:00', tag: 'MAYOR PREMIO' },
+          { id: 3, match: 'CL VS RH', date: '30/03/26', sortDate: 3, cost: 80,  time: '20:00', tag: 'MAYOR PREMIO' },
+          { id: 4, match: 'RH VS AL', date: '01/04/26', sortDate: 4, cost: 200, time: '15:30', tag: 'MAYOR PREMIO' },
+          { id: 5, match: 'AL VS CL', date: '02/04/26', sortDate: 5, cost: 120, time: '19:00', tag: 'MAYOR PREMIO' },
+          { id: 6, match: 'U VS RH',  date: '03/04/26', sortDate: 6, cost: 90,  time: '17:00', tag: 'MAYOR PREMIO' }
+        ],
+        bets: [
+          { id: 101, match: 'AL VS U',  date: '28/03/26', amount: 300, status: 'En revisión (posible cancelación)', cuota: '2.40' },
+          { id: 102, match: 'CL VS U',  date: '29/03/26', amount: 400, status: 'Activa y confirmada', cuota: '1.85' },
+          { id: 103, match: 'AL VS CL', date: '30/03/26', amount: 300, status: 'Activa y confirmada', cuota: '2.10' }
+        ]
+      };
+
+      /* ----------------------------------------------------------------------
+         2. UTILIDAD TOAST
+         ---------------------------------------------------------------------- */
+      let toastTimer;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      /* ----------------------------------------------------------------------
+         3. NAVEGACIÓN ENTRE LAS 3 PANTALLAS
+         ---------------------------------------------------------------------- */
+      const navButtons = document.querySelectorAll('.nav-btn');
+      const screens = document.querySelectorAll('.screen');
+
+      function switchScreen(screenName) {
+        state.currentScreen = screenName;
+        screens.forEach(sec => {
+          sec.classList.toggle('active', sec.id === `screen-${screenName}`);
+        });
+        navButtons.forEach(btn => {
+          const isActive = btn.dataset.screen === screenName;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      navButtons.forEach(btn => {
+        btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
+      });
+
+      document.getElementById('brandLogo').addEventListener('click', (e) => {
+        e.preventDefault();
+        switchScreen('apuesta');
+      });
+
+      /* ----------------------------------------------------------------------
+         4. ACCESIBILIDAD SINCRONIZADA (A+, A-, LETRA GRANDE, ALTO CONTRASTE)
+         ---------------------------------------------------------------------- */
+      const btnFontUp = document.getElementById('btnFontUp');
+      const btnFontDown = document.getElementById('btnFontDown');
+      const btnContrast = document.getElementById('btnContrast');
+      const chkLetraGrande = document.getElementById('chkLetraGrande');
+      const chkAltoContraste = document.getElementById('chkAltoContraste');
+
+      function updateFontScale(newScale) {
+        state.fontScale = Math.min(1.3, Math.max(0.85, Number(newScale.toFixed(2))));
+        document.documentElement.style.setProperty('--font-scale', state.fontScale);
+        const isLarge = state.fontScale >= 1.15;
+        syncCheckButton(chkLetraGrande, isLarge);
+      }
+
+      function toggleHighContrast(forceValue) {
+        state.highContrast = typeof forceValue === 'boolean' ? forceValue : !state.highContrast;
+        document.body.classList.toggle('high-contrast', state.highContrast);
+        btnContrast.classList.toggle('active-tool', state.highContrast);
+        btnContrast.setAttribute('aria-pressed', String(state.highContrast));
+        syncCheckButton(chkAltoContraste, state.highContrast);
+      }
+
+      function syncCheckButton(btnEl, isChecked) {
+        btnEl.classList.toggle('checked', isChecked);
+        btnEl.setAttribute('aria-pressed', String(isChecked));
+        const box = btnEl.querySelector('.visual-checkbox');
+        if (box) box.textContent = isChecked ? '✓' : '';
+      }
+
+      btnFontUp.addEventListener('click', () => {
+        updateFontScale(state.fontScale + 0.1);
+        showToast(`Tamaño de letra: ${Math.round(state.fontScale * 100)}%`);
+      });
+
+      btnFontDown.addEventListener('click', () => {
+        updateFontScale(state.fontScale - 0.1);
+        showToast(`Tamaño de letra: ${Math.round(state.fontScale * 100)}%`);
+      });
+
+      btnContrast.addEventListener('click', () => {
+        toggleHighContrast();
+        showToast(state.highContrast ? 'Alto contraste activado' : 'Alto contraste desactivado');
+      });
+
+      chkLetraGrande.addEventListener('click', () => {
+        const nextLarge = state.fontScale < 1.15;
+        updateFontScale(nextLarge ? 1.2 : 1);
+        showToast(nextLarge ? 'Letra grande activada' : 'Letra tamaño estándar');
+      });
+
+      chkAltoContraste.addEventListener('click', () => {
+        toggleHighContrast();
+        showToast(state.highContrast ? 'Alto contraste activado' : 'Alto contraste desactivado');
+      });
+
+      /* ----------------------------------------------------------------------
+         5. NOTIFICACIONES DEL HEADER
+         ---------------------------------------------------------------------- */
+      const btnNotif = document.getElementById('btnNotif');
+      const notifPanel = document.getElementById('notifPanel');
+      const notifBadge = document.getElementById('notifBadge');
+
+      btnNotif.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = notifPanel.classList.toggle('open');
+        btnNotif.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.getElementById('btnMarkRead').addEventListener('click', () => {
+        notifBadge.style.display = 'none';
+        showToast('Notificaciones marcadas como leídas');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!notifPanel.contains(e.target) && !btnNotif.contains(e.target)) {
+          notifPanel.classList.remove('open');
+          btnNotif.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         6. PANTALLA 1 — APUESTA (Búsqueda, Filtros, Tarjetas y Modal)
+         ---------------------------------------------------------------------- */
+      const eventsGrid = document.getElementById('eventsGrid');
+      const searchInput = document.getElementById('searchInput');
+      const filterFecha = document.getElementById('filterFecha');
+      const filterCosto = document.getElementById('filterCosto');
+      const filterTiempo = document.getElementById('filterTiempo');
+
+      function renderEvents() {
+        const query = searchInput.value.trim().toLowerCase();
+        let list = state.events.filter(ev =>
+          ev.match.toLowerCase().includes(query) || ev.date.includes(query)
+        );
+
+        if (filterCosto.checked) {
+          list.sort((a, b) => a.cost - b.cost);
+        } else if (filterTiempo.checked) {
+          list.sort((a, b) => a.time.localeCompare(b.time));
+        } else if (filterFecha.checked) {
+          list.sort((a, b) => a.sortDate - b.sortDate);
+        }
+
+        if (list.length === 0) {
+          eventsGrid.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">No se encontraron eventos para "${searchInput.value}".</p>`;
+          return;
+        }
+
+        eventsGrid.innerHTML = list.map(ev => `
+          <article class="event-card">
+            <div>
+              <div class="event-match">${ev.match}</div>
+              <div class="event-date">Fecha: ${ev.date} • ${ev.time}</div>
+            </div>
+            <span class="prize-tag">${ev.tag}</span>
+            <button class="btn btn-primary bet-now-btn" data-id="${ev.id}">APOSTAR YA</button>
+          </article>
+        `).join('');
+
+        eventsGrid.querySelectorAll('.bet-now-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ev = state.events.find(e => e.id === Number(btn.dataset.id));
+            openBetModal(ev.match, ev.date);
+          });
+        });
+      }
+
+      searchInput.addEventListener('input', renderEvents);
+      [filterFecha, filterCosto, filterTiempo].forEach(chk => {
+        chk.addEventListener('change', renderEvents);
+      });
+
+      // Modal de Apuesta rápida
+      const betModal = document.getElementById('betModal');
+      const betModalDesc = document.getElementById('betModalDesc');
+      const betAmountInput = document.getElementById('betAmountInput');
+
+      function openBetModal(matchName, dateStr) {
+        state.selectedEventForModal = { match: matchName, date: dateStr };
+        betModalDesc.textContent = `Evento: ${matchName} (${dateStr}). Se agregará a tu panel de Análisis.`;
+        betAmountInput.value = 100;
+        betModal.classList.add('open');
+        betAmountInput.focus();
+      }
+
+      document.getElementById('btnCancelBet').addEventListener('click', () => {
+        betModal.classList.remove('open');
+      });
+
+      document.getElementById('btnConfirmBet').addEventListener('click', () => {
+        const amount = Math.max(10, Number(betAmountInput.value) || 100);
+        if (state.selectedEventForModal) {
+          state.bets.unshift({
+            id: Date.now(),
+            match: state.selectedEventForModal.match,
+            date: state.selectedEventForModal.date,
+            amount: amount,
+            status: 'Activa y confirmada',
+            cuota: '2.15'
+          });
+          renderBets();
+          betModal.classList.remove('open');
+          showToast(`Apuesta de S/ ${amount} en ${state.selectedEventForModal.match} agregada a Análisis`);
+        }
+      });
+
+      // Tarjeta IA Pantalla 1
+      document.getElementById('btnAiBet').addEventListener('click', () => {
+        openBetModal(document.getElementById('aiRecMatch').textContent, '28/03/26');
+      });
+
+      const prefsModal = document.getElementById('prefsModal');
+      document.getElementById('btnEditPrefs').addEventListener('click', () => {
+        prefsModal.classList.add('open');
+      });
+
+      document.querySelectorAll('.pref-team-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.favoriteTeam = btn.dataset.team;
+          document.querySelectorAll('.pref-team-btn').forEach(b => {
+            b.className = b.dataset.team === state.favoriteTeam
+              ? 'btn btn-secondary pref-team-btn'
+              : 'btn btn-outline pref-team-btn';
+          });
+        });
+      });
+
+      document.getElementById('btnSavePrefs').addEventListener('click', () => {
+        document.getElementById('aiPrefReason').innerHTML = `Porque viste eventos de <strong>${state.favoriteTeam}</strong>`;
+        const rival = state.favoriteTeam === 'AL' ? 'U' : 'AL';
+        document.getElementById('aiRecMatch').textContent = `${state.favoriteTeam} VS ${rival}`;
+        prefsModal.classList.remove('open');
+        showToast(`Preferencias actualizadas para ${state.favoriteTeam}`);
+      });
+
+      /* ----------------------------------------------------------------------
+         7. PANTALLA 2 — ANÁLISIS (Cuota dinámica, Apuestas y Alerta IA)
+         ---------------------------------------------------------------------- */
+      const betsList = document.getElementById('betsList');
+      const quotaTotalText = document.getElementById('quotaTotalText');
+      const quotaProgressFill = document.getElementById('quotaProgressFill');
+      const quotaProgressBar = document.getElementById('quotaProgressBar');
+
+      function updateQuotaBar() {
+        const total = state.bets.reduce((sum, b) => sum + b.amount, 0);
+        const pct = Math.min(100, (total / 2000) * 100);
+        quotaTotalText.textContent = `S/ ${total} soles`;
+        quotaProgressFill.style.width = `${pct}%`;
+        quotaProgressBar.setAttribute('aria-valuenow', String(total));
+      }
+
+      function renderBets() {
+        updateQuotaBar();
+        if (state.bets.length === 0) {
+          betsList.innerHTML = `<p style="color:var(--text-muted);">No tienes apuestas activas en este momento.</p>`;
+          return;
+        }
+
+        betsList.innerHTML = state.bets.map(bet => `
+          <article class="bet-item-card" id="bet-card-${bet.id}">
+            <button class="card-close-x delete-bet-btn" data-id="${bet.id}" title="Eliminar apuesta" aria-label="Eliminar apuesta ${bet.match}">✕</button>
+            <div class="bet-item-main">
+              <div>
+                <div class="event-match">${bet.match}</div>
+                <div class="event-date">${bet.date}</div>
+              </div>
+              <div class="bet-price">${bet.amount} soles</div>
+            </div>
+            <button class="ver-mas-btn" data-id="${bet.id}" aria-expanded="false">Ver más</button>
+            <div class="bet-details" id="bet-details-${bet.id}">
+              <strong>Estado:</strong> ${bet.status} <br>
+              <strong>Cuota estimada:</strong> ${bet.cuota} • <strong>Retorno potencial:</strong> S/ ${Math.round(bet.amount * Number(bet.cuota))} soles
+            </div>
+          </article>
+        `).join('');
+
+        betsList.querySelectorAll('.delete-bet-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.id);
+            state.bets = state.bets.filter(b => b.id !== id);
+            renderBets();
+            showToast('Apuesta eliminada y cuota actualizada');
+          });
+        });
+
+        betsList.querySelectorAll('.ver-mas-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const details = document.getElementById(`bet-details-${btn.dataset.id}`);
+            const isOpen = details.classList.toggle('open');
+            btn.textContent = isOpen ? 'Ver menos' : 'Ver más';
+            btn.setAttribute('aria-expanded', String(isOpen));
+          });
+        });
+      }
+
+      // Tarjeta IA Posible Error
+      const aiErrorCard = document.getElementById('aiErrorCard');
+      document.getElementById('btnCloseAiError').addEventListener('click', () => {
+        aiErrorCard.style.display = 'none';
+      });
+
+      document.getElementById('btnContinueAnyway').addEventListener('click', () => {
+        aiErrorCard.style.display = 'none';
+        showToast('Aviso descartado. Continúas con tu cuota actual.');
+      });
+
+      document.getElementById('btnReviewBet').addEventListener('click', () => {
+        const targetBet = state.bets.find(b => b.match.toUpperCase() === 'AL VS U');
+        if (targetBet) {
+          const card = document.getElementById(`bet-card-${targetBet.id}`);
+          const details = document.getElementById(`bet-details-${targetBet.id}`);
+          card.classList.add('highlighted');
+          details.classList.add('open');
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Revisando detalle de AL VS U');
+          setTimeout(() => card.classList.remove('highlighted'), 3500);
+        } else {
+          showToast('La apuesta AL VS U ya fue eliminada.');
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         8. PANTALLA 3 — CONDICIONES (Micrófono, Narración Web Speech API, IA)
+         ---------------------------------------------------------------------- */
+      const btnMic = document.getElementById('btnMic');
+      const micBtnLabel = document.getElementById('micBtnLabel');
+      const saidText = document.getElementById('saidText');
+      const chkNarrar = document.getElementById('chkNarrar');
+      const aiClarificationBox = document.getElementById('aiClarificationBox');
+      let micTimer;
+
+      function startMicSimulation() {
+        clearTimeout(micTimer);
+        btnMic.classList.add('recording');
+        btnMic.setAttribute('aria-pressed', 'true');
+        micBtnLabel.textContent = 'ESCUCHANDO...';
+        saidText.innerHTML = 'Escuchando tu consulta por voz...';
+        aiClarificationBox.classList.remove('open');
+
+        micTimer = setTimeout(() => {
+          btnMic.classList.remove('recording');
+          btnMic.setAttribute('aria-pressed', 'false');
+          micBtnLabel.textContent = 'PREGUNTA AQUÍ';
+          saidText.innerHTML = 'Dijiste: <strong>"Premio de AL vs U"</strong>';
+          showToast('Consulta de voz procesada');
+        }, 2000);
+      }
+
+      btnMic.addEventListener('click', startMicSimulation);
+      document.getElementById('btnAiReRecord').addEventListener('click', startMicSimulation);
+
+      document.getElementById('btnAiYes').addEventListener('click', () => {
+        aiClarificationBox.classList.add('open');
+        showToast('Respuesta aclaratoria generada por IA');
+      });
+
+      // Narrar Condiciones con Web Speech API (es-ES / es-PE)
+      chkNarrar.addEventListener('click', () => {
+        state.narrating = !state.narrating;
+        syncCheckButton(chkNarrar, state.narrating);
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          if (state.narrating) {
+            const texto = 'Condiciones del evento A L versus U: Premio de quinientos soles con apuestas mayores a cincuenta soles.';
+            const utterance = new SpeechSynthesisUtterance(texto);
+            utterance.lang = 'es-ES';
+            utterance.onend = () => {
+              state.narrating = false;
+              syncCheckButton(chkNarrar, false);
+            };
+            window.speechSynthesis.speak(utterance);
+            showToast('Narrando condiciones en voz alta...');
+          } else {
+            showToast('Narración detenida');
+          }
+        } else {
+          showToast('Tu navegador no soporta narración de voz.');
+          state.narrating = false;
+          syncCheckButton(chkNarrar, false);
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         9. INICIALIZACIÓN
+         ---------------------------------------------------------------------- */
+      renderEvents();
+      renderBets();
+    })();
+  </script>
+</body>
+</html>
